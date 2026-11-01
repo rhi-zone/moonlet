@@ -3,7 +3,7 @@
 //! Provides capability-based access to code analysis, search, and editing.
 //!
 //! ## Capability Constructor
-//! - `normalize.capability({ root = "..." })` - Create moss capability for codebase
+//! - `normalize.capability({ root = "..." })` - Create normalize capability for codebase
 //!
 //! ## Capability Methods - View & Search
 //! - `cap:view(path)` - View file/symbol structure
@@ -47,7 +47,7 @@ use std::path::{Path, PathBuf};
 /// Plugin ABI version.
 const ABI_VERSION: u32 = 1;
 
-/// Metatable name for MossCapability userdata.
+/// Metatable name for NormalizeCapability userdata.
 const NORMALIZE_CAP_METATABLE: &[u8] = b"moonlet.normalize.Capability\0";
 
 /// Plugin info for version checking.
@@ -62,15 +62,15 @@ pub struct PluginInfo {
 // Capability
 // ============================================================================
 
-/// Moss capability - provides access to code intelligence for a codebase root.
+/// Normalize capability - provides access to code intelligence for a codebase root.
 #[derive(Debug, Clone)]
-pub struct MossCapability {
+pub struct NormalizeCapability {
     root: PathBuf,
     /// Access mode: "r" (read-only) or "rw" (read-write for editing)
     mode: String,
 }
 
-impl MossCapability {
+impl NormalizeCapability {
     pub fn new(root: PathBuf, mode: String) -> Self {
         Self { root, mode }
     }
@@ -266,7 +266,7 @@ unsafe fn register_capability_metatable(L: *mut lua_State) {
 // Capability constructor
 // ============================================================================
 
-/// normalize.capability({ root = "...", mode = "rw" }) -> MossCapability
+/// normalize.capability({ root = "...", mode = "rw" }) -> NormalizeCapability
 unsafe extern "C-unwind" fn normalize_capability(L: *mut lua_State) -> c_int {
     unsafe {
         if ffi::lua_type(L, 1) != ffi::LUA_TTABLE {
@@ -292,15 +292,15 @@ unsafe extern "C-unwind" fn normalize_capability(L: *mut lua_State) -> c_int {
         };
         ffi::lua_pop(L, 1);
 
-        create_capability_userdata(L, MossCapability::new(PathBuf::from(root), mode))
+        create_capability_userdata(L, NormalizeCapability::new(PathBuf::from(root), mode))
     }
 }
 
-unsafe fn create_capability_userdata(L: *mut lua_State, cap: MossCapability) -> c_int {
+unsafe fn create_capability_userdata(L: *mut lua_State, cap: NormalizeCapability) -> c_int {
     unsafe {
         let boxed = Box::new(cap);
-        let ud = ffi::lua_newuserdata(L, std::mem::size_of::<*mut MossCapability>());
-        let ud_ptr = ud as *mut *mut MossCapability;
+        let ud = ffi::lua_newuserdata(L, std::mem::size_of::<*mut NormalizeCapability>());
+        let ud_ptr = ud as *mut *mut NormalizeCapability;
         *ud_ptr = Box::into_raw(boxed);
 
         ffi::luaL_newmetatable(L, NORMALIZE_CAP_METATABLE.as_ptr() as *const c_char);
@@ -310,13 +310,13 @@ unsafe fn create_capability_userdata(L: *mut lua_State, cap: MossCapability) -> 
     }
 }
 
-unsafe fn get_capability(L: *mut lua_State, idx: c_int) -> Option<&'static MossCapability> {
+unsafe fn get_capability(L: *mut lua_State, idx: c_int) -> Option<&'static NormalizeCapability> {
     unsafe {
         let ud = ffi::luaL_checkudata(L, idx, NORMALIZE_CAP_METATABLE.as_ptr() as *const c_char);
         if ud.is_null() {
             return None;
         }
-        let cap_ptr = *(ud as *const *mut MossCapability);
+        let cap_ptr = *(ud as *const *mut NormalizeCapability);
         if cap_ptr.is_null() {
             return None;
         }
@@ -1723,7 +1723,7 @@ unsafe extern "C-unwind" fn cap_attenuate(L: *mut lua_State) -> c_int {
         };
         ffi::lua_pop(L, 1);
 
-        create_capability_userdata(L, MossCapability::new(new_root, new_mode))
+        create_capability_userdata(L, NormalizeCapability::new(new_root, new_mode))
     }
 }
 
@@ -1731,7 +1731,7 @@ unsafe extern "C-unwind" fn cap_gc(L: *mut lua_State) -> c_int {
     unsafe {
         let ud = ffi::lua_touserdata(L, 1);
         if !ud.is_null() {
-            let cap_ptr = *(ud as *mut *mut MossCapability);
+            let cap_ptr = *(ud as *mut *mut NormalizeCapability);
             if !cap_ptr.is_null() {
                 drop(Box::from_raw(cap_ptr));
             }
@@ -1743,11 +1743,14 @@ unsafe extern "C-unwind" fn cap_gc(L: *mut lua_State) -> c_int {
 unsafe extern "C-unwind" fn cap_tostring(L: *mut lua_State) -> c_int {
     unsafe {
         if let Some(cap) = get_capability(L, 1) {
-            let s = format!("MossCapability(root={:?}, mode={:?})", cap.root, cap.mode);
+            let s = format!(
+                "NormalizeCapability(root={:?}, mode={:?})",
+                cap.root, cap.mode
+            );
             let c_s = CString::new(s).unwrap();
             ffi::lua_pushstring(L, c_s.as_ptr());
         } else {
-            ffi::lua_pushstring(L, c"MossCapability(invalid)".as_ptr());
+            ffi::lua_pushstring(L, c"NormalizeCapability(invalid)".as_ptr());
         }
         1
     }

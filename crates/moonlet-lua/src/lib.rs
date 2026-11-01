@@ -201,7 +201,7 @@ impl Runtime {
         }
 
         // Store the loaded table in the registry so the closure can access it
-        lua.set_named_registry_value("_SPORE_LOADED", loaded)?;
+        lua.set_named_registry_value("_MOONLET_LOADED", loaded)?;
 
         // Store config values for the closure
         let allow_builtins = config.builtins;
@@ -212,7 +212,7 @@ impl Runtime {
         // Create the require function
         lua.create_function(move |lua, name: String| {
             // Get the loaded modules cache from registry
-            let loaded: Table = lua.named_registry_value("_SPORE_LOADED")?;
+            let loaded: Table = lua.named_registry_value("_MOONLET_LOADED")?;
 
             // First check if already loaded/cached
             if let Ok(cached) = loaded.get::<Value>(name.as_str())

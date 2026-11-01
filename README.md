@@ -9,25 +9,28 @@ Lua runtime with plugin system for the rhi ecosystem.
 | `moonlet-core` | Core runtime infrastructure |
 | `moonlet-lua` | Lua runtime with Integration trait |
 
-### Integrations
+### Plugins
 
 | Crate | Description |
 |-------|-------------|
-| `moonlet-moss` | Adds [Moss](https://github.com/rhizome-lab/moss) code analysis to Lua |
-| `moonlet-lotus` | Adds [Lotus](https://github.com/rhizome-lab/lotus) world state to Lua |
+| `moonlet-fs` | Filesystem access with capability-based security |
+| `moonlet-llm` | Multi-provider LLM completions |
+| `moonlet-embed` | Multi-provider vector embeddings |
+| `moonlet-libsql` | LibSQL/SQLite with vector support |
+| `moonlet-normalize` | [normalize](https://github.com/rhi-zone/normalize) code intelligence: view, search, analyze, edit |
+| `moonlet-sessions` | Session parsing |
+| `moonlet-tools` | Linters, formatters, type checkers, test runners |
+| `moonlet-ecosystems` | Package ecosystem queries and auditing |
+| `moonlet-package-index` | Package registry metadata lookups |
 
 ## Usage
 
-```rust
-use moonlet_lua::Runtime;
-use moonlet_moss::MossIntegration;
-
-let runtime = Runtime::new()?;
-runtime.register(&MossIntegration::new("."))?;
-
-// Now Lua scripts can use moss.view(), moss.edit(), moss.analyze.*, etc.
-runtime.run_file(Path::new("scripts/analyze.lua"))?;
+```bash
+moonlet init          # Create .moonlet/config.toml
+moonlet run           # Run the entry script
 ```
+
+Enable plugins under `[plugins]` in `.moonlet/config.toml` and configure their capabilities under `[caps.<plugin>]`. Scripts reach them as `caps.<plugin>.<name>`, e.g. `caps.normalize.project:view(path)`.
 
 ## Development
 

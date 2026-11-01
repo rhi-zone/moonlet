@@ -1,6 +1,6 @@
 # TODO
 
-## For Iris (flora)
+## For Iris (zone)
 
 Iris needs these capabilities for agent-authored insights:
 
@@ -47,7 +47,7 @@ Iris needs these capabilities for agent-authored insights:
 - [ ] `moonlet-paraphase` - Paraphase format conversion routing
 - [ ] `moonlet-rescribe` - Rescribe document conversion
 - [ ] `moonlet-gels` - Gels grammar inference
-- [ ] `moonlet-wick` - Wick expression evaluation
+- [ ] `moonlet-dew` - Dew expression evaluation
 
 ## Distribution
 
@@ -70,8 +70,8 @@ Iris needs these capabilities for agent-authored insights:
 - [x] `cap:ast(path, opts?)` - AST inspection (sexp, json, or tree format)
 - [x] `cap:query(pattern, opts?)` - Tree-sitter/ast-grep queries
 - [x] `cap:trace(symbol, opts?)` - Value provenance tracing
-- [x] `cap:callers(symbol)` - Find callers (requires moss index)
-- [x] `cap:callees(symbol)` - Find callees (requires moss index)
+- [x] `cap:callers(symbol)` - Find callers (requires normalize index)
+- [x] `cap:callees(symbol)` - Find callees (requires normalize index)
 
 ### Future considerations
 

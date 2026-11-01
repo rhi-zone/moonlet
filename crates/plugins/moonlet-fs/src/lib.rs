@@ -3,7 +3,7 @@
 //! This plugin provides sandboxed filesystem access through capabilities.
 //! Each capability is restricted to a root path and access mode (read/write).
 //!
-//! Implements pith filesystem interfaces (Directory, InputStream, OutputStream).
+//! Implements portals filesystem interfaces (Directory, InputStream, OutputStream).
 
 #![allow(non_snake_case)] // Lua C API convention: L for lua_State
 
@@ -37,10 +37,10 @@ pub struct PluginInfo {
 }
 
 // ============================================================================
-// Pith InputStream implementation
+// Portals InputStream implementation
 // ============================================================================
 
-/// File-backed input stream implementing pith's InputStream trait.
+/// File-backed input stream implementing portals' InputStream trait.
 pub struct FileInputStream {
     file: File,
 }
@@ -80,10 +80,10 @@ impl Seek for FileInputStream {
 }
 
 // ============================================================================
-// Pith OutputStream implementation
+// Portals OutputStream implementation
 // ============================================================================
 
-/// File-backed output stream implementing pith's OutputStream trait.
+/// File-backed output stream implementing portals' OutputStream trait.
 pub struct FileOutputStream {
     file: File,
 }
@@ -489,7 +489,7 @@ unsafe fn register_capability_metatable(L: *mut lua_State) {
         if ffi::luaL_newmetatable(L, FS_CAP_METATABLE.as_ptr() as *const c_char) != 0 {
             ffi::lua_createtable(L, 0, 12);
 
-            // Pith Directory methods
+            // Portals Directory methods
             ffi::lua_pushcclosure(L, fs_cap_open_read, 0);
             ffi::lua_setfield(L, -2, c"open_read".as_ptr());
 
@@ -663,7 +663,7 @@ unsafe fn get_capability(L: *mut lua_State, idx: c_int) -> Option<&'static FsCap
 }
 
 // ============================================================================
-// Pith Directory method bindings
+// Portals Directory method bindings
 // ============================================================================
 
 /// cap:open_read(path) -> InputStream

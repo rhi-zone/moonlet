@@ -1,23 +1,23 @@
-# Moss Integrations Design
+# Normalize Integrations Design
 
-Design document for adding `moonlet-moss-tools` and `moonlet-moss-packages` integrations.
+Design document for adding `moonlet-tools` and the package integrations (`moonlet-ecosystems`, `moonlet-package-index`).
 
 ## Context
 
-Spore already has `moonlet-moss` (code analysis, editing) and `moonlet-moss-sessions` (session parsing). This document covers adding bindings for the remaining moss modules:
+moonlet already has `moonlet-normalize` (code analysis, editing) and `moonlet-sessions` (session parsing). This document covers adding bindings for the remaining normalize modules:
 
-- **moss-tools**: External tool execution (linters, formatters, type checkers, test runners)
-- **moss-packages**: Package ecosystem queries and registry index lookups
+- **normalize-tools**: External tool execution (linters, formatters, type checkers, test runners)
+- **normalize-ecosystems** / **normalize-package-index**: Package ecosystem queries and registry index lookups
 
 ## Module Overview
 
-### moss-tools
+### normalize-tools
 
 Provides unified interface for external development tools:
 
 **Tool Registry** (linters, formatters, type checkers):
 - Adapters: oxlint, eslint, ruff, biome, prettier, black, rustfmt, tsc, mypy, pyright, cargo check
-- Custom tools via `.moss/tools.toml`
+- Custom tools via `.normalize/tools.toml`
 - SARIF output format support
 - Detection: which tools are relevant for a project
 
@@ -68,7 +68,7 @@ pub struct TestResult {
 }
 ```
 
-### moss-packages
+### normalize-ecosystems / normalize-package-index
 
 Two feature-gated capabilities:
 
@@ -133,7 +133,7 @@ pub trait PackageIndex: Send + Sync {
 -- Existing
 llm.complete(...)
 sessions.parse(...)
-moss.view(...)
+normalize.view(...)
 
 -- New
 tools.run(...)
@@ -142,7 +142,7 @@ packages.ecosystem.query(...)
 packages.index.fetch(...)
 ```
 
-Rationale: Each integration is independent. Users enable what they need. Nesting under `moss.*` would create false coupling.
+Rationale: Each integration is independent. Users enable what they need. Nesting under `normalize.*` would create false coupling.
 
 ### Crate Structure
 
@@ -150,20 +150,20 @@ Rationale: Each integration is independent. Users enable what they need. Nesting
 
 ```
 crates/integrations/
-├── moonlet-moss/           # existing
-├── moonlet-moss-sessions/  # existing
-├── moonlet-moss-tools/     # new
-└── moonlet-moss-packages/  # new
+├── moonlet-normalize/      # existing
+├── moonlet-sessions/       # existing
+├── moonlet-tools/          # new
+└── moonlet-packages/       # new (later split into moonlet-ecosystems and moonlet-package-index)
 ```
 
 Config:
 ```toml
 # .moonlet/config.toml
 [integrations]
-moss = true
-moss_sessions = true
-moss_tools = true
-moss_packages = true
+normalize = true
+sessions = true
+tools = true
+packages = true
 ```
 
 ### Missing Tool Handling
@@ -254,7 +254,7 @@ local npm_net = caps.network_host("registry.npmjs.org")
 local output_fs = caps.fs_path("./output", "rw")
 
 packages.index.fetch("npm", "lodash", {network = npm_net})
-moss.edit.write("./output/result.txt", content, {fs = output_fs})
+normalize.edit.write("./output/result.txt", content, {fs = output_fs})
 ```
 
 Why defer:
@@ -266,7 +266,7 @@ Follow-up: Dedicated capability system design doc.
 
 ## Proposed Lua API
 
-### moonlet-moss-tools
+### moonlet-tools
 
 ```lua
 -- Tool registry
@@ -313,7 +313,7 @@ tools.test.start(name?, args?, opts?)  -- start tests, return handle
 -- Returns Handle (see async design below)
 ```
 
-### moonlet-moss-packages
+### moonlet-ecosystems / moonlet-package-index
 
 ```lua
 -- Ecosystem detection and queries
@@ -582,12 +582,12 @@ Before implementing Phase 2 (async Handle), flesh out:
 
 ### Phase 1: Sync API
 
-1. Create `moonlet-moss-tools` crate
+1. Create `moonlet-tools` crate
    - Tool registry bindings (list, detect, run, fix)
    - Test runner bindings (list, detect, run)
    - Sync only, captured output
 
-2. Create `moonlet-moss-packages` crate
+2. Create the package crates (`moonlet-ecosystems`, `moonlet-package-index`)
    - Ecosystem bindings (detect, query, dependencies, tree, audit)
    - Index bindings (list, fetch)
 
@@ -624,17 +624,18 @@ This is a significant architectural change. See separate design doc (to be creat
 ## Dependencies
 
 ```toml
-# moonlet-moss-tools
+# moonlet-tools
 [dependencies]
-rhizome-moonlet-lua.workspace = true
-rhizome-moss-tools = { git = "https://github.com/rhizome-lab/moss" }
+moonlet-lua.workspace = true
+normalize-tools = { git = "https://github.com/rhi-zone/normalize" }
 mlua.workspace = true
 serde_json.workspace = true
 
-# moonlet-moss-packages
+# moonlet-ecosystems / moonlet-package-index
 [dependencies]
-rhizome-moonlet-lua.workspace = true
-rhizome-moss-packages = { git = "https://github.com/rhizome-lab/moss", features = ["ecosystem", "index"] }
+moonlet-lua.workspace = true
+normalize-ecosystems = { git = "https://github.com/rhi-zone/normalize" }
+normalize-package-index = { git = "https://github.com/rhi-zone/normalize" }
 mlua.workspace = true
 serde_json.workspace = true
 ```

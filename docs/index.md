@@ -21,5 +21,5 @@ features:
   - title: Lua Runtime
     details: Agent execution environment with Integration trait for ecosystem plugins.
   - title: Ecosystem Integrations
-    details: Moss code intelligence, with future support for Lotus, Resin, and more.
+    details: normalize code intelligence, with unshape, paraphase and more planned.
 ---

@@ -616,7 +616,7 @@ fn spawn_generate_request(
 // ============================================================================
 
 fn should_bypass_ssl() -> bool {
-    std::env::var("SPORE_INSECURE_SSL")
+    std::env::var("MOONLET_INSECURE_SSL")
         .map(|v| v == "1" || v.to_lowercase() == "true")
         .unwrap_or(false)
 }
@@ -625,7 +625,7 @@ fn create_http_client() -> Result<reqwest::Client, String> {
     let mut builder = reqwest::Client::builder();
 
     if should_bypass_ssl() {
-        eprintln!("WARNING: SSL certificate validation disabled (SPORE_INSECURE_SSL=1)");
+        eprintln!("WARNING: SSL certificate validation disabled (MOONLET_INSECURE_SSL=1)");
         builder = builder.danger_accept_invalid_certs(true);
     }
 

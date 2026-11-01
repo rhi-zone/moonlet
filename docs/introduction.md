@@ -1,13 +1,13 @@
 # Introduction
 
-**moonlet** is an agentic AI framework spun out from [moss](https://github.com/rhizome-lab/moss). It provides the infrastructure for building and running AI agents.
+**moonlet** is an agentic AI framework spun out from [normalize](https://github.com/rhi-zone/normalize). It provides the infrastructure for building and running AI agents.
 
 ## Philosophy
 
 - **moonlet** = agency/execution (LLM calls, memory, running agents)
-- **moss** = intelligence (code analysis, session parsing, understanding)
+- **normalize** = intelligence (code analysis, session parsing, understanding)
 
-The projects are intentionally not hard-linked. Moss can optionally extend moonlet via the Integration trait.
+The projects are intentionally not hard-linked. normalize can optionally extend moonlet via the Integration trait.
 
 ## Components
 
@@ -35,8 +35,8 @@ Lua runtime for agent execution:
 
 Ecosystem plugins that add domain-specific capabilities:
 
-- **moonlet-moss** - Code intelligence (view, edit, analyze, search)
-- Future: moonlet-lotus, moonlet-resin, etc.
+- **moonlet-normalize** - Code intelligence (view, edit, analyze, search)
+- Future: moonlet-unshape, moonlet-paraphase, etc. (see TODO.md)
 
 ### Agent Scripts
 
@@ -74,9 +74,9 @@ Add to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-rhizome-moonlet-core = { git = "https://github.com/rhi-zone/moonlet" }
-rhizome-moonlet-lua = { git = "https://github.com/rhi-zone/moonlet" }
+moonlet-core = { git = "https://github.com/rhi-zone/moonlet" }
+moonlet-lua = { git = "https://github.com/rhi-zone/moonlet" }
 
-# Optional: moss integration
-rhizome-moonlet-moss = { git = "https://github.com/rhi-zone/moonlet" }
+# Optional: normalize integration
+moonlet-normalize = { git = "https://github.com/rhi-zone/moonlet" }
 ```

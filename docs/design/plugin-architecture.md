@@ -10,9 +10,9 @@ Moonlet integrations as dynamically loaded plugins instead of compiled-in module
 4. **Capability-based API**: capabilities are userdata with methods, not global functions
 5. **No mlua coupling**: plugins use raw Lua C API, not mlua
 
-## Prior Art
+## Reference Implementation
 
-See `~/git/lotus/crates/plugins/*/src/lib.rs` for reference implementation:
+The plugins in `crates/plugins/*/src/lib.rs` follow this pattern:
 - Raw Lua C API (`lua_State*`), not mlua wrappers
 - Capability validation on every operation
 - Standard Lua C function signature: `extern "C" fn(L: *mut lua_State) -> c_int`
@@ -23,8 +23,8 @@ See `~/git/lotus/crates/plugins/*/src/lib.rs` for reference implementation:
 moonlet (binary)
 ├── moonlet-lua (runtime)
 ├── moonlet-llm (compiled in)
-├── moonlet-moss (compiled in)
-├── moonlet-moss-tools (compiled in)
+├── moonlet-normalize (compiled in)
+├── moonlet-tools (compiled in)
 └── ...
 ```
 
@@ -32,7 +32,7 @@ Config toggles registration, but everything is linked:
 ```toml
 [integrations]
 llm = true      # just controls whether register() is called
-moss = false    # code is still in binary
+normalize = false  # code is still in binary
 ```
 
 ## Target State (Dynamic Plugins)
@@ -45,7 +45,7 @@ moonlet (binary)
 ~/.moonlet/plugins/
 ├── libmoonlet_fs.so
 ├── libmoonlet_ai.so
-├── libmoonlet_moss.so
+├── libmoonlet_normalize.so
 └── ...
 ```
 
@@ -66,7 +66,7 @@ Plugins are Lua modules loaded via `require`, following standard Lua C module co
 -- Load plugin modules
 local fs = require("moonlet.fs")
 local ai = require("moonlet.ai")
-local moss = require("moonlet.moss")
+local normalize = require("moonlet.normalize")
 
 -- Each module exports a capability constructor
 local home = fs.capability({ path = os.getenv("HOME"), mode = "r" })
@@ -90,7 +90,7 @@ local exists = fs.exists("/some/path")  -- maybe some ops are safe without cap?
 ```
 
 Benefits:
-- **Namespacing**: `moonlet.fs`, `rhizome.moss`, `myorg.custom`
+- **Namespacing**: `moonlet.fs`, `rhi.normalize`, `myorg.custom`
 - **Familiar pattern**: standard Lua `require`
 - **No central registry**: module path is the identity
 - **Capability separation**: constructor vs methods
@@ -154,7 +154,7 @@ Plugins are standard Lua C modules. The only moonlet-specific addition is option
 
 // Optional: plugin metadata for version/compat checking before luaopen_*
 typedef struct {
-    const char* name;           // "fs", "ai", "moss"
+    const char* name;           // "fs", "ai", "normalize"
     const char* version;        // "0.1.0"
     uint32_t abi_version;       // for compatibility check
 } MoonletPluginInfo;
@@ -548,7 +548,7 @@ fs = true
 ai = true
 
 # Explicit path
-moss = { path = "/opt/moonlet/plugins/libmoonlet_moss.so" }
+normalize = { path = "/opt/moonlet/plugins/libmoonlet_normalize.so" }
 
 # Disabled
 experimental = false
@@ -586,9 +586,9 @@ experimental = false
 
 ### Phase 3: Convert Existing Integrations
 - Convert moonlet-llm to plugin
-- Convert moonlet-moss to plugin
-- Convert moonlet-moss-tools to plugin
-- Convert moonlet-moss-packages to plugin
+- Convert moonlet-normalize to plugin
+- Convert moonlet-tools to plugin
+- Convert moonlet-ecosystems and moonlet-package-index to plugins
 
 ### Phase 4: Remove Compiled-In
 - Remove integration dependencies from moonlet binary

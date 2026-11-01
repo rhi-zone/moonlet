@@ -25,7 +25,7 @@ moonlet-package-index = { path = "crates/plugins/moonlet-package-index" }
 moonlet-embed = { path = "crates/plugins/moonlet-embed" }
 moonlet-libsql = { path = "crates/plugins/moonlet-libsql" }
 
-# Pith interfaces
+# Portals interfaces
 portals-io = { git = "https://github.com/rhi-zone/portals" }
 portals-filesystem = { git = "https://github.com/rhi-zone/portals" }
 

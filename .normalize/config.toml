@@ -1,5 +1,5 @@
-# Moss configuration
-# See: https://github.com/pterror/moss
+# normalize configuration
+# See: https://github.com/rhi-zone/normalize
 
 [daemon]
 # enabled = true

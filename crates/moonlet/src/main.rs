@@ -182,7 +182,7 @@ fn default_rw_mode() -> String {
     "rw".to_string()
 }
 
-/// Handle --schema flag for Nursery integration.
+/// Handle --schema flag for myenv integration.
 fn handle_schema_flag() -> bool {
     let args: Vec<String> = std::env::args().collect();
     if args.get(1).map(|s| s.as_str()) == Some("--schema") {
@@ -199,7 +199,7 @@ fn handle_schema_flag() -> bool {
 }
 
 fn main() {
-    // Handle --schema for Nursery integration (before clap parsing)
+    // Handle --schema for myenv integration (before clap parsing)
     if handle_schema_flag() {
         return;
     }
@@ -393,12 +393,12 @@ fn create_capabilities(
 
     // Create normalize capabilities
     if !caps_config.normalize.is_empty() {
-        let moss_caps = lua
+        let normalize_caps = lua
             .create_table()
-            .map_err(|e| format!("Failed to create moss caps table: {}", e))?;
+            .map_err(|e| format!("Failed to create normalize caps table: {}", e))?;
 
-        for (name, moss_config) in &caps_config.normalize {
-            let expanded_root = expand_path(&moss_config.root, project_path);
+        for (name, normalize_config) in &caps_config.normalize {
+            let expanded_root = expand_path(&normalize_config.root, project_path);
 
             let params = lua
                 .create_table()
@@ -407,20 +407,20 @@ fn create_capabilities(
                 .set("root", expanded_root)
                 .map_err(|e| format!("Failed to set root: {}", e))?;
             params
-                .set("mode", moss_config.mode.clone())
+                .set("mode", normalize_config.mode.clone())
                 .map_err(|e| format!("Failed to set mode: {}", e))?;
 
             let cap = runtime
-                .create_capability("moss", params)
-                .map_err(|e| format!("Failed to create moss capability '{}': {}", name, e))?;
+                .create_capability("normalize", params)
+                .map_err(|e| format!("Failed to create normalize capability '{}': {}", name, e))?;
 
-            moss_caps
+            normalize_caps
                 .set(name.as_str(), cap)
                 .map_err(|e| format!("Failed to set capability: {}", e))?;
         }
 
-        caps.set("moss", moss_caps)
-            .map_err(|e| format!("Failed to set moss caps: {}", e))?;
+        caps.set("normalize", normalize_caps)
+            .map_err(|e| format!("Failed to set normalize caps: {}", e))?;
     }
 
     // Create sessions capabilities
@@ -689,7 +689,7 @@ fs = false
 llm = false
 embed = false
 libsql = false
-moss = false
+normalize = false
 sessions = false
 tools = false
 packages = false
@@ -709,7 +709,7 @@ require_project = true    # Allow require("mymodule") from project directory
 # project = { path = "${PROJECT_ROOT}", mode = "rw" }
 # tmp = { path = "/tmp", mode = "rw" }
 
-# [caps.moss]
+# [caps.normalize]
 # project = { root = "${PROJECT_ROOT}", mode = "rw" }
 
 # [caps.sessions]
